@@ -426,6 +426,8 @@ export function createLogcat({api, node, button, warn, getProject, getSerial, ge
     root.append(bar, body)
     new ResizeObserver(() => { if (stream) { draw(); kick() } }).observe(view)
     document.addEventListener('visibilitychange', connect)
+    // A minimized window may not count as hidden. Its stream is stopped all the same.
+    window.addEventListener('focus', connect)
     problem(null)
   }
 

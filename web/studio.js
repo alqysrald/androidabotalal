@@ -794,9 +794,21 @@ async function refreshDevices() {
 // Logcat is loaded when its panel is first opened. Until then it costs
 // nothing, and its stream runs only while the panel is on screen.
 let logcat, logcatLoading
+let stackNames, stackListed
 function stackFiles(file, type) {
+  // Source files by name, rebuilt when the project listing changes.
+  if (stackListed !== project.files) {
+    stackListed = project.files
+    stackNames = new Map()
+    for (const p of project.files) {
+      if (!/\.(kt|kts|java)$/.test(p)) continue
+      const name = basename(p)
+      if (!stackNames.has(name)) stackNames.set(name,[])
+      stackNames.get(name).push(p)
+    }
+  }
   const dir = type.split('.').slice(0,-1).filter(p=>/^[a-z_]/.test(p)).join('/')
-  const hits = project.files.filter(p=>p.endsWith('/'+file))
+  const hits = stackNames.get(file) || []
   return hits.filter(p=>p.endsWith('/'+dir+'/'+file)).concat(hits)
 }
 async function openStackFrame(file, type, line) {
