@@ -109,7 +109,8 @@ test('Logcat panel on a device', {skip:serial ? false : 'Set BS_LOGCAT_SERIAL to
     adb('shell', 'log -t Orbit "settings pid ' + first + '"')
     adb('shell', 'am crash com.android.settings')
     await filter('is:crash')
-    await page.waitForSelector('.lc-row.lc-crash:not([hidden])')
+    await page.waitForFunction(() => [...document.querySelectorAll('.lc-row.lc-crash:not([hidden])')]
+      .some(row => row.textContent.includes('FATAL EXCEPTION')), null, {timeout:20_000})
     assert.match(await state(), /crash/)
     assert.ok((await rows()).some(r => /FATAL EXCEPTION/.test(r[5])))
     await page.getByRole('button', {name:'↑ Crash'}).click()

@@ -293,8 +293,9 @@ fn store(app: &mut App) {
     let pid = parser(app).r_pid;
     let mut flags: usize = 0;
     if parser(app).r_cut { flags += logcat_ring.cut(); }
-    if parser(app).r_buffer == 2 ||
-       (level >= 6 && mem.is(tag, tag_n, "AndroidRuntime") && starts(text, n, "FATAL EXCEPTION")) ||
+    // By content, not by the "beginning of crash" divider: older devices print
+    // it once and never say when the stream is back in the main buffer.
+    if (level >= 6 && mem.is(tag, tag_n, "AndroidRuntime") && starts(text, n, "FATAL EXCEPTION")) ||
        (level >= 7 && mem.is(tag, tag_n, "libc") && starts(text, n, "Fatal signal")) ||
        (level >= 6 && mem.is(tag, tag_n, "ActivityManager") && starts(text, n, "ANR in ")) {
         flags += logcat_ring.crash();

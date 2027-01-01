@@ -28,7 +28,7 @@ test('long entries keep multi-line messages, blank lines and their log buffer', 
     long({time:3, pid:12, level:'E', tag:'AndroidRuntime', text:'FATAL EXCEPTION: main\nProcess: com.example.orbit, PID: 12\n' +
       'java.lang.IllegalStateException: boom\n\tat com.example.orbit.MainActivity.onCreate(MainActivity.java:21)\n' +
       'Caused by: java.io.IOException: disk\n\tat com.example.orbit.Store.load(Store.kt:7)'}),
-    Buffer.from('--------- switch to main\n'),
+    // Older devices never print "switch to": what follows is not a crash.
     long({time:4, pid:10, level:'V', tag:'', text:''}),
     long({time:5, pid:10, level:'F', tag:'libc', text:'Fatal signal 11 (SIGSEGV)'}),
     long({time:6, pid:10, level:'I', tag:'Bracket', text:'[ not a header ]\n[ 12-31 00:00:00.001 nor: this ]'}),
