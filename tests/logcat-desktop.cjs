@@ -119,7 +119,7 @@ test('Logcat panel on a device', {skip:serial ? false : 'Set BS_LOGCAT_SERIAL to
     await page.waitForSelector('.lc-detail:not([hidden])')
     assert.match(await page.textContent('.lc-detail-text'), /FATAL EXCEPTION[\s\S]*\n\tat /)
     await shot('logcat-4-crash')
-    await page.getByRole('button', {name:'Close'}).click()
+    await page.getByRole('button', {name:'Close', exact:true}).click()
     await delay(1500)
     adb('shell', 'am start -W -a android.settings.SETTINGS')
     let second = ''
