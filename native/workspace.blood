@@ -185,6 +185,28 @@ fn save(root: &str, path: &str, req: &str) -> &str {
     response
 }
 
+// Batch mtime/size fingerprints so refresh re-reads only changed resources.
+fn stamps(root: &str, req: &str) -> &str {
+    let paths = json.field(req,"paths");
+    let mut result = String.new();
+    result.push_str("{\"stamps\":{");
+    let mut i: usize = 0;
+    while i < 100 {
+        let field = json.at(paths,i);
+        if str_len(field) == 0 { break; }
+        let path = json.unquote(field);
+        if files.valid(path) {
+            if i != 0 { result.push_str(","); }
+            result.push_str(json.quote(path));
+            result.push_str(":");
+            result.push_str(json.quote(files.stamp(root,path)));
+        }
+        i += 1;
+    }
+    result.push_str("}}");
+    result.as_str()
+}
+
 fn request(op: &str, req: &str) -> &str {
     if !json.valid(req) || files.failed(files.checked(req)) { return json.error("Invalid request"); }
     if str_eq(op,"open") {
@@ -195,6 +217,7 @@ fn request(op: &str, req: &str) -> &str {
     let root = sys.env("BS_PROJECT");
     if str_eq(op,"info") || str_eq(op,"refresh") { return info(root); }
     if str_eq(op,"list") { return list(root,req); }
+    if str_eq(op,"stamps") { return stamps(root,req); }
     let path = json.get(req,"path");
     if !files.valid(path) { return json.error("Choose a supported source file inside the project"); }
     if str_eq(op,"read") { return read(root,path); }
