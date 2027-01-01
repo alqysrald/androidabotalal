@@ -6,6 +6,8 @@ Studio and is built for a small laptop: it holds a fixed amount of memory, it
 does nothing while the device is quiet, and nothing of it runs while the
 panel is closed.
 
+![A crash selected in the Logcat panel, with its full entry beside the rows](images/logcat/crash.png)
+
 ## Reading the log
 
 Choose the device in the panel. It follows the toolbar selection at first;
