@@ -4,6 +4,7 @@ const fs = require('node:fs')
 const os = require('node:os')
 const { createMirror } = require('./mirror.cjs')
 const { createTerminal } = require('./terminal.cjs')
+const { createLogcat } = require('./logcat.cjs')
 
 function projectPath(args, defaultApp = false) {
   // In development Electron switches can precede the app entry point.
@@ -26,7 +27,7 @@ const operations = new Set([
   'info', 'open', 'create', 'refresh', 'list', 'read', 'save', 'analyze', 'index', 'search',
   'tools', 'install', 'license', 'progress', 'cancel', 'virtual', 'execute', 'screen',
   'devices', 'debug', 'code', 'vcs', 'diagnostics', 'cancelDiagnostics', 'profileSample', 'wireless',
-  'model', 'importModel'
+  'model', 'importModel', 'logcatFilters'
 ])
 const long = new Set(['execute', 'importModel'])
 const MiB = 1024 * 1024
@@ -54,6 +55,7 @@ function startHost(root, project) {
 
   const mirror = createMirror(router, root, env)
   const terminal = createTerminal(root, env)
+  const logcat = createLogcat(router, root, env)
   let switches = 0
   const queue = []
   const active = new Set()
@@ -147,6 +149,7 @@ function startHost(root, project) {
       switches++
       mirror.stop()
       terminal.stop()
+      logcat.stop()
     }
     return new Promise((resolve, reject) => {
       queuedBytes += bytes
@@ -158,7 +161,7 @@ function startHost(root, project) {
   async function shutdown() {
     for (const job of queue.splice(0)) job.reject(new Error('Studio is closing'))
     for (const job of active) job.cancel('Studio is closing')
-    await Promise.all([mirror.stop(), terminal.stop(), ...Array.from(active, job => job.done)])
+    await Promise.all([mirror.stop(), terminal.stop(), logcat.stop(), ...Array.from(active, job => job.done)])
     try {
       await invoke('shutdown', '{}', 20_000)
     } finally {
@@ -168,6 +171,10 @@ function startHost(root, project) {
   function mirrorStart(args) {
     if (stopping || switches) throw new Error('Studio project unavailable')
     return mirror.start(args)
+  }
+  function logcatStart(args) {
+    if (stopping || switches) throw new Error('Studio project unavailable')
+    return logcat.start(args)
   }
   function terminalStart(args, confirm) {
     if (stopping || switches) throw new Error('Studio project unavailable')
@@ -180,6 +187,7 @@ function startHost(root, project) {
   return { request, terminalStart, terminalRead: terminal.read, terminalWrite: terminal.write,
     terminalResize: terminal.resize, terminalStop: terminal.stop,
     mirrorStart, mirrorRead: mirror.read, mirrorStop: mirror.stop,
+    logcatStart, logcatSend: logcat.send, logcatStop: logcat.stop,
     stop: () => stopping ??= shutdown() }
 }
 

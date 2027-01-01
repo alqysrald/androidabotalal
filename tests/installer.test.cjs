@@ -13,18 +13,19 @@ test('Ubuntu package installs the desktop app, compiler tools and guest executab
   const payload = path.join(app, 'resources/app')
   const files = [
     'build/diagnostics', 'build/profiler', 'build/terminal', 'build/vcs',
-    'build/analysis', 'build/device', 'build/model', 'template/model.init.gradle',
+    'build/analysis', 'build/device', 'build/logcat', 'build/model', 'template/model.init.gradle',
     'build/guest', 'build/tools', 'build/workspace', 'build/builder', 'build/deps', 'build/router',
     'build/runner', 'build/provision', 'build/image',
     'web/index.html', 'web/studio.css', 'web/studio.js', 'web/setup.js', 'web/editor.js',
     'web/icons.js', 'web/intelligence.js', 'web/profiler.js', 'web/profiler.css',
     'web/terminal.js', 'web/terminal.css', 'web/vcs.js', 'web/vcs.css',
     'web/wireless.js', 'web/wireless.css',
+    'web/logcat.js', 'web/logcat.css',
     'web/mirror.js', 'web/mirror.css', 'web/preview.js', 'web/mark.svg', 'template/MainActivity.kt',
     'template/MainActivity.java', 'template/AndroidManifest.xml', 'electron/main.cjs',
     'forge/ForgeHelper.java', 'forge/ForgeSign.java', 'forge/ForgeMerge.java',
     'forge/ForgeCompile.java', 'forge/ForgeKotlin.java', 'forge/ForgeD8.java', 'forge/ForgeTrain.java',
-    'electron/preload.cjs', 'electron/host.cjs', 'electron/mirror.cjs', 'electron/terminal.cjs', 'electron/icon.png'
+    'electron/preload.cjs', 'electron/host.cjs', 'electron/mirror.cjs', 'electron/logcat.cjs', 'electron/terminal.cjs', 'electron/icon.png'
   ]
   for (const file of [...files, 'runtime/electron', 'runtime/chrome-sandbox',
     'runtime/resources/default_app.asar', 'runtime/locales/en-US.pak', 'runtime/locales/de.pak',
@@ -50,7 +51,7 @@ test('Ubuntu package installs the desktop app, compiler tools and guest executab
   const mac = path.join(root, 'mac')
   require('../electron/package-app.cjs').stageApp(root, mac, path.join(root, 'build'), 'darwin')
   assert.deepEqual(fs.readdirSync(path.join(mac, 'build')).sort(),
-    ['analysis','builder','deps','device','diagnostics','guest','model','profiler','router','terminal','tools','vcs','workspace'])
+    ['analysis','builder','deps','device','diagnostics','guest','logcat','model','profiler','router','terminal','tools','vcs','workspace'])
   const entry = fs.readFileSync(path.join(target, 'usr/share/applications/bloodroid-studio.desktop'), 'utf8')
   const executable = fs.readlinkSync(path.join(target, 'usr/bin/bloodroid-studio'))
   assert.ok(entry.includes('Exec=' + executable + '\n'))

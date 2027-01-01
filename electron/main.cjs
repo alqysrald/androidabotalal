@@ -98,12 +98,17 @@ function restrictWindow(win) {
   }
   const visible = () => !win.isDestroyed() && win.isVisible() && !win.isMinimized()
   const stopMirror = () => host.mirrorStop()
+  // Logcat reads the device only while its panel can be seen.
+  const stopLogcat = () => host.logcatStop()
   function disconnect() {
     stopMirror()
+    stopLogcat()
     host.terminalStop()
   }
   win.on('hide', stopMirror)
   win.on('minimize', stopMirror)
+  win.on('hide', stopLogcat)
+  win.on('minimize', stopLogcat)
   web.on('did-start-navigation', disconnect)
   web.on('render-process-gone', disconnect)
   web.on('destroyed', disconnect)
@@ -115,6 +120,14 @@ function restrictWindow(win) {
   bind('mirror-read', host.mirrorRead)
   bind('mirror-stop', id => {
     if (Number.isSafeInteger(id)) return host.mirrorStop(id)
+  })
+  bind('logcat-start', args => {
+    if (!visible()) throw new Error('Logcat unavailable')
+    return host.logcatStart(args)
+  })
+  bind('logcat-send', host.logcatSend)
+  bind('logcat-stop', id => {
+    if (Number.isSafeInteger(id)) return host.logcatStop(id)
   })
   bind('terminal-start', args => {
     if (!visible()) throw new Error('Terminal unavailable')

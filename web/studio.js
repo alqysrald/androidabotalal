@@ -789,9 +789,44 @@ async function refreshDevices() {
   if (screenSession && screenSession.serial!==$('device').value) endScreen()
   if (tool==='Profiler' && selected!==selector.value) showTool(tool)
   if (tool === 'Devices') showTool(tool)
+  if (tool === 'Logcat') logcat?.refresh()
+}
+// Logcat is loaded when its panel is first opened. Until then it costs
+// nothing, and its stream runs only while the panel is on screen.
+let logcat, logcatLoading
+function stackFiles(file, type) {
+  const dir = type.split('.').slice(0,-1).filter(p=>/^[a-z_]/.test(p)).join('/')
+  const hits = project.files.filter(p=>p.endsWith('/'+file))
+  return hits.filter(p=>p.endsWith('/'+dir+'/'+file)).concat(hits)
+}
+async function openStackFrame(file, type, line) {
+  if (!project?.root) return
+  const dir = type.split('.').slice(0,-1).filter(p=>/^[a-z_]/.test(p)).join('/')
+  const guesses = project.partial ? ['java','kotlin'].map(kind=>'app/src/main/'+kind+'/'+dir+'/'+file) : []
+  for (const path of [...stackFiles(file,type),...guesses]) {
+    try { return await openFile(path,line) } catch { /* try the next place */ }
+  }
+  warn(file+' is not part of this project')
+}
+async function mountLogcat(output) {
+  if (!logcat) {
+    logcatLoading ??= (async()=>{
+      const style = node('link')
+      style.rel = 'stylesheet'
+      style.href = '/logcat.css'
+      document.head.append(style)
+      const {createLogcat} = await import('./logcat.js')
+      logcat = createLogcat({api,node,button,warn,getProject:()=>project,getSerial:()=>$('device').value,
+        getDevices:()=>inventory.devices,openFrame:openStackFrame,
+        canOpen:(file,type)=>!!project && (project.partial || stackFiles(file,type).length>0)})
+    })()
+    await logcatLoading
+  }
+  if (tool === 'Logcat' && !output.querySelector('.logcat')) logcat.mount(output)
 }
 function showTool(name) {
   if (tool === 'Profiler') profiler.reset()
+  if (tool === 'Logcat') logcat?.unmount($('output'))
   tool = name
   const output = $('output')
   output.hidden = !tool
@@ -802,6 +837,7 @@ function showTool(name) {
   if (tool === 'Terminal') return terminal.mount(output)
   if (tool === 'Problems') return problems()
   if (tool === 'Profiler') return profiler.mount(output)
+  if (tool === 'Logcat') return mountLogcat(output).catch(warn)
   const actions = node('div','','actions')
   output.append(actions)
   if (tool === 'Devices') {
@@ -855,7 +891,6 @@ function showTool(name) {
     if (inventory.adbPath) output.append(node('div','ADB · '+inventory.adbPath,'adb-path'))
     for (const msg of inventory.errors) if (msg!==inventory.adbError) output.append(hint(msg))
   }
-  if (tool === 'Logcat') actions.append(button('Read latest logs',()=>execute('logcat'),'primary'))
   if (tool === 'Debug') {
     for (const cmd of ['suspend','resume','threads','where','locals','step','next','cont','exit']) {
       actions.append(button(cmd,()=>debug(cmd)))

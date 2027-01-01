@@ -284,6 +284,21 @@ fn scoped(op: &str, req: &str) -> &str {
         sys.replace_worker(sys.join(sys.env("BS_BIN"), "device"), "mirror", serial);
         return json.error("Could not launch the device worker");
     }
+    if str_eq(op, "logcat") {
+        let serial = json.get(req, "serial");
+        if !str_eq(serial, "@studio") && !device_text.serial(serial) {
+            return json.error("Select a device by serial first.");
+        }
+        let env = configure();
+        if failed(env) { return env; }
+        if !ready(req) { return json.error("Virtual device is not ready"); }
+        sys.replace_worker(sys.join(sys.env("BS_BIN"), "logcat"), "stream", serial);
+        return json.error("Could not launch the Logcat worker");
+    }
+    if str_eq(op, "logcatFilters") {
+        if str_len(req) > 65536 { return json.error("Invalid Logcat filters"); }
+        return call("logcat", "filters", req);
+    }
     if str_eq(op, "vcs") || str_eq(op, "diagnostics") || str_eq(op, "wireless") {
         if !json.boolval(req, "trust") { return json.error("Explicit confirmation required"); }
         if str_eq(op, "vcs") { return call("vcs", op, req); }
@@ -341,10 +356,16 @@ fn route(op: &str, req: &str) -> &str {
 
 fn main() -> i32 {
     let op = if args_count() >= 2 { args_get(1) } else { "" };
-    let result = route(op, json.read());
+    // The Logcat stream keeps its input open for commands, so its request
+    // comes in the environment instead.
+    let req = if str_eq(op, "logcat") {
+        str_concat(str_concat("{\"key\":", json.quote(sys.env("BS_LOGCAT_KEY"))),
+            str_concat(str_concat(",\"serial\":", json.quote(sys.env("BS_LOGCAT_SERIAL"))), "}"))
+    } else { json.read() };
+    let result = route(op, req);
     // A successful mirror has already replaced this process. Its stdout is
     // exclusively a framed binary stream, including during startup failures.
-    if str_eq(op, "mirror") {
+    if str_eq(op, "mirror") || str_eq(op, "logcat") {
         sys.write_fd(2, json.get(result, "error"));
         return 1;
     }

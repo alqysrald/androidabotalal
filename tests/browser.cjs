@@ -31,8 +31,8 @@ function browserSuite(name, define) {
           return route.fulfill({contentType:'text/html', body:
             '<!doctype html><main id="root" style="height:420px;width:620px"></main>'})
         }
-        if (/^http:\/\/studio\.test\/(editor|preview)\.js$/.test(url)) {
-          return route.fulfill({contentType:'text/javascript',
+        if (/^http:\/\/studio\.test\/(editor|preview|logcat)\.(js|css)$/.test(url)) {
+          return route.fulfill({contentType:url.endsWith('.css') ? 'text/css' : 'text/javascript',
             path:path.join(require('./session.cjs').app, 'web', new URL(url).pathname.slice(1))})
         }
         requests.push(url)

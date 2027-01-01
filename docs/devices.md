@@ -45,7 +45,7 @@ To use an existing virtual device, choose its name in Devices. Studio verifies t
 
 - **Run** builds the app, [checks the installed APK](deploy.md), installs when needed and starts the launcher with `am start -W`. If launch fails, the APK stays installed.
 - **Stop** force-stops the selected package for the current Android user.
-- **Logcat** displays up to 300 recent entries for the running app's main process. The worker requires exactly one matching PID and leaves device logs intact.
+- **Logcat** streams the device log into a virtualized, filterable list. See [Logcat](logcat.md).
 - **Debug** deploys and launches a debuggable build, checks its PID in `adb jdwp`, then attaches the JDK debugger. Watch the Debug console for connection status and any JDK errors. Choose **Breakpoint here** in a Java source file, then trigger that code in the app. Use **threads**, **where**, **locals**, **step**, **next**, and **cont** to inspect and continue execution. Choose **exit** to detach.
 
 The debugger reuses an existing matching TCP forward when possible. Otherwise it requests an unused port with `forward --no-rebind tcp:0 jdwp:PID`. A Blood monitor owns JDB and its input pipe. When the debugger exits, the monitor checks that the original serial, port and JDWP target still match before removing a forward it created. Existing forwards stay in place. The console returns the latest 64 KiB of output.

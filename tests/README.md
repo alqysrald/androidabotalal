@@ -17,6 +17,7 @@ Build the Blood workers from the repository root first. Run `npm test` for the N
 | Module builds: fallback reasons, parallel nodes, ABI-based skipping, per-module DEX, memory bound | `forge-graph.test.cjs` |
 | Device selection, screen input, PID filtering, AVDs, debugger breakpoints and cleanup | `native-device.test.cjs`, `native-deploy.test.cjs` |
 | Deployment records across restarts, device verification, single regular install, failed installs and launches | `p23-deploy.test.cjs` |
+| Live Logcat: parsing, filter syntax, PID tracking, fixed memory, idle CPU, pause, device loss, virtualized panel | `logcat-worker.test.cjs`, `logcat-bridge.test.cjs`, `logcat-panel.test.cjs`, `logcat-desktop.cjs` |
 | Packaged launch, preload isolation, actual editor to disk, import and build | `acceptance.cjs`, `electron-smoke.cjs`, `installer.test.cjs` |
 
 The desktop boundary is now IPC. The router suites launch native executables with scoped temporary projects and session directories. Browser-only tests intercept requests locally. Onboarding and workspace UI tests supply simulated replies to control races and failure states. Device tests use fixture transports and can run JDB against a local Java process.
